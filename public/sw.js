@@ -1,7 +1,7 @@
 /* Kun app service worker: makes the merchant dashboard installable and shows a calm
    offline page when the connection drops. Pages and data always come from the network
    (never stale orders); only built files and icons are cached. */
-const VERSION = "kun-v1";
+const VERSION = "kun-v2";
 const OFFLINE = "/app/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -44,4 +44,42 @@ self.addEventListener("fetch", (event) => {
       )
     );
   }
+});
+
+// Order notifications (sent by src/lib/push.ts).
+self.addEventListener("push", (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch (e) {}
+  const title = msg.title || "كُن";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: msg.body || "",
+      icon: "/app/icon-192.png",
+      badge: "/app/badge-96.png",
+      tag: msg.tag,
+      renotify: Boolean(msg.tag),
+      lang: "ar",
+      dir: "rtl",
+      vibrate: [120, 60, 120],
+      data: { url: msg.url || "/dashboard/orders" },
+    })
+  );
+});
+
+// Tapping the notification opens the order in the app (or the open dashboard tab).
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/dashboard/orders", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (new URL(c.url).origin === self.location.origin && "navigate" in c) {
+          return c.focus().then(() => c.navigate(url));
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });

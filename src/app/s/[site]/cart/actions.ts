@@ -11,6 +11,7 @@ import { offerPrice, type QtyOffer } from "@/lib/offers";
 import { isOpen } from "@/lib/subscription";
 import { storeWallets } from "@/lib/wallets";
 import { notifyNewOrder } from "@/lib/telegram";
+import { pushNewOrder } from "@/lib/push";
 import { platformOrigin } from "@/lib/site-origin";
 import type {
   CartItem,
@@ -87,6 +88,7 @@ export async function placeOrder(
   if (o.id !== "demo") {
     const origin = await platformOrigin();
     after(() => notifyNewOrder(store, o, origin));
+    after(() => pushNewOrder(store, o, origin));
   }
   return {
     ok: true,

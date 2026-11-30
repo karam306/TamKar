@@ -10,6 +10,7 @@ import { MobileMenu, SideNav } from "./nav";
 import { KunLogo } from "@/components/kun-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { InstallApp } from "@/components/install-app";
+import { PushToggle } from "@/components/push-toggle";
 
 export const metadata: Metadata = {
   title: "لوحة التحكم",
@@ -76,6 +77,7 @@ export default async function DashboardLayout({
           />
         </form>
         <div className="flex items-center gap-2">
+        {perms.includes("orders") && <PushToggle />}
         <InstallApp />
         <ThemeToggle onDark />
         <details className="relative">
