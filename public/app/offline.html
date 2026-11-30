@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1a1a">
+<title>لا يوجد اتصال</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f1f1;color:#1a1a1a;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  .box{max-width:340px}
+  img{width:72px;height:72px;border-radius:18px;margin-bottom:20px}
+  h1{font-size:20px;margin:0 0 10px}
+  h1 span{background:linear-gradient(transparent 58%,#ffd3a8 58%,#ffd3a8 86%,transparent 86%)}
+  p{color:#616161;line-height:1.8;margin:0 0 22px;font-size:15px}
+  button{background:#1a1a1a;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:15px;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="/app/icon-192.png" alt="">
+  <h1><span>لا يوجد اتصال بالإنترنت</span></h1>
+  <p>تعذّر الوصول إلى لوحة التحكم. تحقّق من الاتصال، ثم حاول مرة أخرى.</p>
+  <button onclick="location.reload()">حاول مرة أخرى</button>
+</div>
+<script>addEventListener("online",function(){location.reload()})</script>
+</body>
+</html>

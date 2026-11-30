@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
 import { requireMerchant } from "@/lib/auth";
@@ -9,11 +9,18 @@ import { storeUrl } from "@/lib/urls";
 import { MobileMenu, SideNav } from "./nav";
 import { KunLogo } from "@/components/kun-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { InstallApp } from "@/components/install-app";
 
 export const metadata: Metadata = {
   title: "لوحة التحكم",
   robots: { index: false },
+  // Installable app (PWA): see public/app/manifest.webmanifest and public/sw.js.
+  manifest: "/app/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "كُن", statusBarStyle: "black" },
+  icons: { apple: "/app/apple-touch-icon.png" },
 };
+
+export const viewport: Viewport = { themeColor: "#1a1a1a" };
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({
@@ -69,6 +76,7 @@ export default async function DashboardLayout({
           />
         </form>
         <div className="flex items-center gap-2">
+        <InstallApp />
         <ThemeToggle onDark />
         <details className="relative">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1 hover:bg-white/10">
