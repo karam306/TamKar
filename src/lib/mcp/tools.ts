@@ -267,13 +267,13 @@ export const TOOLS: Tool[] = [
   {
     name: "update_store_settings",
     description:
-      "Change ordering settings (merged into what exists): delivery on/off, default_fee, free_over, rates [{city, fee}], pickup_note, gift (true/false), payments {cod, wallets:[{id: sham_cash|syriatel_cash|mtn_cash, account, holder?}]}, branches [{name, note, whatsapp}] (Pro), loyalty {enabled, per, block, reward}.",
+      "Change ordering settings (merged into what exists): delivery on/off, default_fee, free_over, rates [{city, fee}], pickup_note, gift (true/false), payments {cod, wallets:[{id: sham_cash|syriatel_cash|mtn_cash, account, holder?}]}, branches [{name, note, whatsapp}] (Pro), loyalty {enabled, per, block, reward}, boost {proof (live order notes), names (first names in them), upsell (suggestions from other collections)}.",
     write: true,
     inputSchema: { type: "object", properties: { ...STORE, settings: { type: "object" } }, required: ["store", "settings"] },
     async run(a) {
       const s = await storeOf(a);
       const inp = (a.settings ?? {}) as Json;
-      const allowed = ["delivery", "default_fee", "free_over", "rates", "pickup_note", "gift", "payments", "branches", "loyalty"];
+      const allowed = ["delivery", "default_fee", "free_over", "rates", "pickup_note", "gift", "payments", "branches", "loyalty", "boost"];
       const bad = Object.keys(inp).filter((k) => !allowed.includes(k));
       if (bad.length) fail(`Unknown settings: ${bad.join(", ")}. Allowed: ${allowed.join(", ")}.`);
       const next = { ...(s.shipping ?? {}), ...inp } as Json;
@@ -301,6 +301,12 @@ export const TOOLS: Tool[] = [
         const l = (inp.loyalty ?? {}) as Json;
         next.loyalty = { enabled: Boolean(l.enabled), per: Number(l.per) || 1, block: Math.floor(Number(l.block)) || 100, reward: Number(l.reward) || 1 };
       }
+      if ("boost" in inp) {
+        const b = (inp.boost ?? {}) as Json;
+        const old = (s.shipping?.boost ?? {}) as Json;
+        const flag = (k: string) => (k in b ? Boolean(b[k]) : old[k] !== false);
+        next.boost = { proof: flag("proof"), names: flag("names"), upsell: flag("upsell") };
+      }
       const { error } = await db().from("stores").update({ shipping: next }).eq("id", s.id);
       if (error) fail(error.message);
       refreshStore(s);
@@ -309,19 +315,18 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "set_exchange_rate",
-    description: "For stores priced in USD: today's rate in new Syrian pounds per dollar, so customers see pounds. rate=null turns it off. round: 1,5,10,50,100,500 (prices round up). show: 'syp' or 'both'.",
+    description: "Today's rate in Syrian pounds per dollar, one value for every product. USD stores: customers see pounds. SYP stores: powers the customer's 'ل.س / $' switch (use the same pound unit the store's prices are written in). toggle (default true) shows that switch at the top of the store. rate=null turns it off. round: 1,5,10,50,100,500 (USD stores, prices round up). show: 'syp' or 'both'.",
     write: true,
-    inputSchema: { type: "object", properties: { ...STORE, rate: { type: ["number", "null"] }, round: { type: "integer" }, show: { type: "string", enum: ["syp", "both"] } }, required: ["store", "rate"] },
+    inputSchema: { type: "object", properties: { ...STORE, rate: { type: ["number", "null"] }, round: { type: "integer" }, show: { type: "string", enum: ["syp", "both"] }, toggle: { type: "boolean" } }, required: ["store", "rate"] },
     async run(a) {
       const s = await storeOf(a);
-      if (s.currency !== "USD") fail("This store prices in SYP; an exchange rate is only for USD stores.");
       const old = s.shipping?.fx;
       const rate = num(a.rate);
       const fx =
         rate === null
           ? null
           : rate > 0 && rate < 1_000_000
-            ? { rate: Math.round(rate * 100) / 100, round: FX_ROUND_STEPS.includes(Number(a.round ?? old?.round ?? 5)) ? Number(a.round ?? old?.round ?? 5) : 1, show: (a.show ?? old?.show) === "both" ? "both" : "syp", updated_at: new Date().toISOString() }
+            ? { rate: Math.round(rate * 100) / 100, round: FX_ROUND_STEPS.includes(Number(a.round ?? old?.round ?? 5)) ? Number(a.round ?? old?.round ?? 5) : 1, show: (a.show ?? old?.show) === "both" ? "both" : "syp", toggle: typeof a.toggle === "boolean" ? a.toggle : old?.toggle !== false, updated_at: new Date().toISOString() }
             : fail("Rate must be a positive number.");
       await db().from("stores").update({ shipping: { ...(s.shipping ?? {}), fx } }).eq("id", s.id);
       refreshStore(s);

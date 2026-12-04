@@ -23,7 +23,7 @@ const firstName = (full: string) => full.trim().split(/\s+/)[0]?.slice(0, 15) ||
 
 /**
  * Live notes for the storefront corner.
- * ?s=<store>&r=1         recent real orders (last 3 days), first name + city + product
+ * ?s=<store>&r=1         recent real orders (last 7 days), first name + city + product
  * ?s=<store>&p=<id>&v=<visitor>  records this visitor and returns other visitors on the product now
  * Sample (demo) stores get sample notes so the feature can be shown to merchants.
  */
@@ -66,7 +66,7 @@ export async function GET(req: Request) {
 
 async function recentOrders(storeId: string): Promise<LiveNote[]> {
   if (!hasSupabase) return [];
-  const since = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString();
+  const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const { data } = await supabaseAdmin()
     .from("orders")
     .select("customer_name, city, items, created_at, status")
