@@ -105,6 +105,16 @@ export default async function DashboardHome({
         </div>
       )}
 
+      {role === "owner" && store.currency !== "USD" && Number(store.shipping?.fx?.rate) > 0 && (
+        <Card
+          title="سعر الدولار اليوم"
+          action={<Link href="/dashboard/settings/currency" className="text-[13px] font-semibold text-[#005bd3] hover:underline">إعدادات سعر الصرف</Link>}
+        >
+          <p className="mb-3 text-[13px] text-muted">يُستخدم لزر «$» في متجرك، ليرى الزبون أسعارك بالدولار تقريباً.</p>
+          <FxForm fx={{ ...store.shipping!.fx!, rate: Number(store.shipping!.fx!.rate) }} sample={1000} base="SYP" compact />
+        </Card>
+      )}
+
       {role === "owner" && store.currency === "USD" && (
         <Card
           title="سعر الدولار اليوم"

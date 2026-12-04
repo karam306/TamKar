@@ -1,11 +1,23 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
-import type { Fx } from "@/lib/fx";
+import { homeCurrency, viewMoney, type Fx, type Money } from "@/lib/fx";
 import type { LoyaltySettings } from "@/lib/loyalty";
 import type { CartItem, Currency } from "@/lib/types";
 
-type StoreInfo = { slug: string; base: string; currency: Currency; whatsapp: string; name: string; fx?: Fx | null; loyalty?: LoyaltySettings | null };
+type StoreInfo = {
+  slug: string;
+  base: string;
+  currency: Currency;
+  whatsapp: string;
+  name: string;
+  fx?: Fx | null;
+  loyalty?: LoyaltySettings | null;
+  /** Rate behind the customer's "ل.س / $" switch (lib/fx.ts switchRate). */
+  rate?: number | null;
+  /** Storefront extras chosen by the merchant (lib/boost.ts). */
+  boost?: { proof: boolean; names: boolean; upsell: boolean } | null;
+};
 
 type Ctx = StoreInfo & {
   cart: CartItem[];
@@ -14,6 +26,10 @@ type Ctx = StoreInfo & {
   setQty: (productId: string, qty: number, variantId?: string) => void;
   clear: () => void;
   ready: boolean;
+  /** The currency the customer is looking at, and how to show money in it. */
+  view: Currency;
+  setView: (c: Currency) => void;
+  pm: Money;
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -47,6 +63,21 @@ function writeCart(key: string, items: CartItem[]) {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+// The customer's currency choice, remembered per store in the same guarded way.
+const viewListeners = new Set<() => void>();
+function readView(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return memoryView.get(key) ?? null;
+  }
+}
+const memoryView = new Map<string, string>();
+function subscribeView(l: () => void) {
+  viewListeners.add(l);
+  return () => viewListeners.delete(l);
 }
 
 const same = (i: CartItem, productId: string, variantId?: string) =>
@@ -89,9 +120,28 @@ export function StoreProvider({ info, children }: { info: StoreInfo; children: R
 
   const clear = useCallback(() => writeCart(key, EMPTY), [key]);
 
+  const home = homeCurrency(info.currency, info.fx ?? null);
+  const viewKey = `cur:${info.slug}`;
+  const saved = useSyncExternalStore(subscribeView, () => readView(viewKey), () => null);
+  const view: Currency = info.rate && (saved === "USD" || saved === "SYP") ? saved : home;
+  const setView = useCallback(
+    (c: Currency) => {
+      memoryView.set(viewKey, c);
+      try {
+        localStorage.setItem(viewKey, c);
+      } catch {}
+      viewListeners.forEach((l) => l());
+    },
+    [viewKey],
+  );
+  const pm = useMemo(
+    () => viewMoney(info.currency, info.fx ?? null, info.rate ?? null, view),
+    [info.currency, info.fx, info.rate, view],
+  );
+
   const value = useMemo(
-    () => ({ ...info, cart, count: cart.reduce((s, i) => s + i.qty, 0), add, setQty, clear, ready }),
-    [info, cart, add, setQty, clear, ready],
+    () => ({ ...info, cart, count: cart.reduce((s, i) => s + i.qty, 0), add, setQty, clear, ready, view, setView, pm }),
+    [info, cart, add, setQty, clear, ready, view, setView, pm],
   );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }

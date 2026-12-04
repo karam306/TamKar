@@ -115,6 +115,8 @@ export type ShippingSettings = {
   fx?: Fx | null;
   /** Loyalty points settings. See lib/loyalty.ts. */
   loyalty?: { enabled: boolean; per: number; block: number; reward: number } | null;
+  /** Live order notes, currency switch extras, cross-selling. See lib/boost.ts. */
+  boost?: { proof?: boolean; names?: boolean; upsell?: boolean } | null;
 };
 
 /** Syrian e-wallets a customer can pay with by manual transfer. */

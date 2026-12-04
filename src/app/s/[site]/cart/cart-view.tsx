@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useStore } from "@/components/store-context";
 import { StoreLink } from "@/components/store-ui";
 import { money } from "@/lib/fx";
+import { CartSuggestions } from "./cart-suggestions";
 import { offerFor, offerPrice } from "@/lib/offers";
 import { pointsFor } from "@/lib/loyalty";
 import { contentId } from "@/lib/product-utils";
@@ -50,8 +51,9 @@ export function CartView({
   const [branch, setBranch] = useState("");
   // Pickup from the shop is the default; delivery only when the shop offers it.
   const [method, setMethod] = useState<Fulfillment>("pickup");
-  const { cart, setQty, clear, currency, ready, fx, loyalty } = useStore();
-  const m = money(currency, fx ?? null);
+  const { cart, setQty, clear, currency, ready, fx, loyalty, pm: m } = useStore();
+  // The order is always placed in the store's own currency; the switch only changes what is shown.
+  const official = money(currency, fx ?? null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [done, setDone] = useState<{
@@ -187,6 +189,10 @@ export function CartView({
     shown?.discount ?? 0,
     shown?.shipping ?? 0,
   );
+  const officialTotal =
+    official.cur !== m.cur
+      ? official.totals(lines.map((l) => ({ price: unitOf(l), qty: l.qty })), shown?.discount ?? 0, shown?.shipping ?? 0).total
+      : null;
 
   if (lines.length === 0) {
     return (
@@ -315,6 +321,7 @@ export function CartView({
             </li>
           ))}
         </ul>
+        <CartSuggestions ids={lines.map((l) => l.productId)} />
       </section>
 
       <section className="h-fit rounded-theme bg-surface p-5">
@@ -564,6 +571,11 @@ export function CartView({
                 {m.text(view.total, shown ? shown.total : subtotal)}
               </span>
             </div>
+            {officialTotal != null && (
+              <p className="text-xs text-muted">
+                {m.cur === "USD" ? "السعر بالدولار تقريبي. " : ""}يُرسَل الطلب بعملة المتجر: <b dir="ltr">{official.text(officialTotal)}</b>
+              </p>
+            )}
             {loyalty && pointsFor(shown ? shown.total : subtotal, loyalty) > 0 && (
               <p className="pt-1 text-xs text-muted">
                 ⭐ تحصل على {pointsFor(shown ? shown.total : subtotal, loyalty)} نقطة عند استلام طلبك.

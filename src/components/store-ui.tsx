@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { money } from "@/lib/fx";
 import {
   contentId,
   hasVariants,
@@ -181,8 +180,7 @@ export function Price({
   from?: boolean;
   className?: string;
 }) {
-  const { currency, fx } = useStore();
-  const m = money(currency, fx ?? null);
+  const { pm: m } = useStore();
   return (
     <span className={`flex flex-wrap items-baseline gap-2 ${className}`}>
       <span className="font-semibold text-primary">
@@ -327,6 +325,32 @@ export function MobileBar() {
           )}
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** "ل.س | $" switch in the store header: every price on the site follows it. */
+export function CurrencySwitch() {
+  const { rate, view, setView } = useStore();
+  if (!rate) return null;
+  const opts: { c: "SYP" | "USD"; label: string; aria: string }[] = [
+    { c: "SYP", label: "ل.س", aria: "الأسعار بالليرة السورية" },
+    { c: "USD", label: "$", aria: "الأسعار بالدولار" },
+  ];
+  return (
+    <div role="group" aria-label="عملة الأسعار" className="flex h-8 shrink-0 items-center rounded-full border border-black/10 p-0.5 text-xs font-semibold">
+      {opts.map((o) => (
+        <button
+          key={o.c}
+          type="button"
+          aria-label={o.aria}
+          aria-pressed={view === o.c}
+          onClick={() => setView(o.c)}
+          className={`h-full min-w-9 rounded-full px-2 transition ${view === o.c ? "bg-primary text-white" : "text-muted hover:text-text"}`}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

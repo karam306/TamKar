@@ -8,6 +8,8 @@ import { SimpleBuy, VariantPicker } from "@/components/variant-picker";
 import { getProduct, getStore, listProducts } from "@/lib/data";
 import { whatsappLink } from "@/lib/format";
 import { contentId, hasVariants } from "@/lib/product-utils";
+import { storeBoost } from "@/lib/boost";
+import { crossSell } from "@/lib/cross-sell";
 
 type Props = { params: Promise<{ site: string; id: string }> };
 
@@ -30,6 +32,8 @@ export default async function ProductPage({ params }: Props) {
   const related = product.category
     ? (await listProducts(store.id, { category: product.category, perPage: 5 })).items.filter((p) => p.id !== product.id).slice(0, 4)
     : [];
+  // Automatic cross-selling: things from other collections that go with this product.
+  const extras = storeBoost(store).upsell ? await crossSell(store.id, [product.id, ...related.map((p) => p.id)], 4) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -91,6 +95,18 @@ export default async function ProductPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {extras.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-2xl">يكمّل طلبك</h2>
+          <p className="mb-4 mt-1 text-sm text-muted">مختارات من أقسام أخرى في المتجر</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {extras.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-16">

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { storePixel } from "@/lib/meta-managed";
 import { StoreSearch } from "@/components/store-search";
+import { LiveProof } from "@/components/live-proof";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { StoreMobileMenu } from "@/components/store-menu";
 import { StoreProvider } from "@/components/store-context";
-import { CartButton, MobileBar, StoreLink } from "@/components/store-ui";
+import { CartButton, CurrencySwitch, MobileBar, StoreLink } from "@/components/store-ui";
 import { StoreTracking } from "@/components/tracking";
 import { getStore } from "@/lib/data";
-import { liveFx } from "@/lib/fx";
+import { liveFx, switchRate } from "@/lib/fx";
 import { liveLoyalty } from "@/lib/loyalty";
 import { whatsappLink } from "@/lib/format";
 import { isOpen } from "@/lib/subscription";
 import type { MenuLink, StoreSocial } from "@/lib/types";
 import { isPro } from "@/lib/plans";
+import { storeBoost } from "@/lib/boost";
 import { BRAND_FULL_AR } from "@/lib/brand";
 
 type Props = { children: React.ReactNode; params: Promise<{ site: string }> };
@@ -64,7 +66,7 @@ export default async function StoreLayout({ children, params }: Props) {
 
   return (
     <div data-theme={store.theme} style={style} className="flex min-h-screen flex-col bg-bg font-sans text-text">
-      <StoreProvider info={{ slug: store.slug, base, currency: store.currency, whatsapp: store.whatsapp, name: store.name, fx: liveFx(store), loyalty: liveLoyalty(store) }}>
+      <StoreProvider info={{ slug: store.slug, base, currency: store.currency, whatsapp: store.whatsapp, name: store.name, fx: liveFx(store), loyalty: liveLoyalty(store), rate: switchRate(store), boost: storeBoost(store) }}>
         <StoreTracking slug={store.slug} pixelId={(await storePixel(store))?.pixel ?? null} />
         <header className="st-header sticky top-0 z-20 border-b border-black/5 bg-bg/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
@@ -83,6 +85,7 @@ export default async function StoreLayout({ children, params }: Props) {
               {header.map((l) => (
                 <MenuItem key={l.href + l.label} link={l} className="hidden rounded-theme px-3 py-2 hover:bg-surface md:block" />
               ))}
+              <CurrencySwitch />
               <StoreSearch />
               <CartButton />
             </nav>
@@ -91,6 +94,7 @@ export default async function StoreLayout({ children, params }: Props) {
 
         <main className="flex-1 pb-16 md:pb-0">{children}</main>
         <MobileBar />
+        <LiveProof />
 
         <footer className="st-footer mt-16 border-t border-black/5 bg-surface">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3">

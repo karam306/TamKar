@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { money } from "@/lib/fx";
 import { useStore } from "./store-context";
 
 type Hit = { id: string; title: string; price: number; compare: number | null; image: string | null };
@@ -14,8 +13,7 @@ type Hit = { id: string; title: string; price: number; compare: number | null; i
  * spelling differences and small mistakes (see lib/search.ts).
  */
 export function StoreSearch() {
-  const { slug, base, currency, fx } = useStore();
-  const m = money(currency, fx ?? null);
+  const { slug, base, pm: m } = useStore();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");

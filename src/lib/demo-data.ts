@@ -18,7 +18,7 @@ export const demoStores: Store[] = [
     primary_color: "#0f5c4d",
     delivery_note: "توصيل مجاني داخل حمص، والدفع عند الاستلام",
     status: "active",
-    shipping: { delivery: true, pickup_note: "حمص، شارع الحضارة بجانب صيدلية الشفاء، من 10 صباحاً حتى 9 مساءً", default_fee: 3, free_over: 60, rates: [{ city: "حمص", fee: 0 }, { city: "حماة", fee: 2 }, { city: "دمشق", fee: 3 }] },
+    shipping: { delivery: true, pickup_note: "حمص، شارع الحضارة بجانب صيدلية الشفاء، من 10 صباحاً حتى 9 مساءً", default_fee: 3, free_over: 60, rates: [{ city: "حمص", fee: 0 }, { city: "حماة", fee: 2 }, { city: "دمشق", fee: 3 }], fx: { rate: 115, round: 5, show: "syp", toggle: true } },
     sections: [
       { type: "announcement", text: "توصيل مجاني داخل حمص لجميع الطلبات" },
       {
@@ -89,6 +89,7 @@ export const demoStores: Store[] = [
     theme: "soft",
     primary_color: "#8d5a2b",
     delivery_note: "اطلب قبل الساعة 2 ظهراً واستلم في اليوم نفسه",
+    shipping: { fx: { rate: 11500, round: 1, show: "syp", toggle: true } },
     status: "active",
     sections: [
       {

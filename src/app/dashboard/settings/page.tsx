@@ -1,4 +1,3 @@
-import { liveFx } from "@/lib/fx";
 import Link from "next/link";
 import { ProGate } from "@/components/pro-gate";
 import { isPro, PLAN_LABELS } from "@/lib/plans";
@@ -68,12 +67,22 @@ export default async function SettingsPage() {
           </span>
           <span className="text-muted">←</span>
         </Link>
+        <Link href="/dashboard/settings/boost" className="card flex items-center gap-3 p-4 hover:shadow-md">
+          <span className="text-2xl">📈</span>
+          <span className="flex-1">
+            <b className="block text-sm">أدوات زيادة المبيعات</b>
+            <span className="text-[13px] text-muted">إشعارات الطلبات الحية، واقتراحات من أقسام أخرى</span>
+          </span>
+          <span className="text-muted">←</span>
+        </Link>
         <Link href="/dashboard/settings/currency" className="card flex items-center gap-3 p-4 hover:shadow-md">
           <span className="text-2xl">💱</span>
           <span className="flex-1">
             <b className="block text-sm">سعر الصرف</b>
             <span className="text-[13px] text-muted">
-              {liveFx(store) ? `الدولار = ${liveFx(store)!.rate} ل.س` : "أسعارك بالدولار، ويراها الزبون بالليرة"}
+              {Number(store.shipping?.fx?.rate) > 0
+                ? `الدولار = ${store.shipping!.fx!.rate} ل.س${store.shipping!.fx!.toggle !== false ? " · زر ل.س / $ ظاهر" : ""}`
+                : "سعر واحد لكل المنتجات، وزر ل.س / $ للزبون"}
             </span>
           </span>
           <span className="text-muted">←</span>

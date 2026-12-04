@@ -12,6 +12,8 @@ export type Fx = {
   round: number;
   /** "syp": pounds only. "both": pounds, with the dollar price beside it. */
   show: "syp" | "both";
+  /** Customers get a "ل.س / $" switch at the top of the store. On unless turned off. */
+  toggle?: boolean;
   updated_at?: string | null;
 };
 
@@ -28,6 +30,7 @@ export function liveFx(store: {
     rate: Number(fx.rate),
     round: Number(fx.round) > 0 ? Number(fx.round) : 1,
     show: fx.show === "both" ? "both" : "syp",
+    toggle: fx.toggle !== false,
     updated_at: fx.updated_at ?? null,
   };
 }
@@ -70,4 +73,52 @@ export function money(currency: Currency, fx: Fx | null) {
     return { subtotal, discount: d, shipping: sh, total: Math.max(0, subtotal - d + sh) };
   };
   return { cur, fx, unit, text, price, totals };
+}
+
+export type Money = ReturnType<typeof money>;
+
+/**
+ * The rate behind the customer's currency switch, or null when there is no switch.
+ * Dollar stores use it to show pounds (see liveFx); pound stores only use it to let
+ * customers see an approximate dollar price. Orders always keep the store's own
+ * pricing, so the switch only changes what is shown.
+ */
+export function switchRate(store: {
+  currency: Currency;
+  shipping?: { fx?: Fx | null } | null;
+}): number | null {
+  const fx = store.shipping?.fx;
+  if (!fx || !(Number(fx.rate) > 0) || fx.toggle === false) return null;
+  return Number(fx.rate);
+}
+
+/** The currency the store shows before the customer touches the switch. */
+export function homeCurrency(currency: Currency, fx: Fx | null): Currency {
+  return fx ? "SYP" : currency;
+}
+
+/** Pound amounts shown in dollars (pound stores, when the customer picks $). */
+function dollarsFromPounds(rate: number): Money {
+  const unit = (syp: number) => Math.round((syp / rate) * 100) / 100;
+  const text = (amount: number) => plain(amount, "USD");
+  return {
+    cur: "USD",
+    fx: null,
+    unit,
+    text,
+    price: (syp: number) => text(unit(syp)),
+    totals: (items, discount = 0, shipping = 0) => {
+      const subtotal = items.reduce((s, i) => s + unit(i.price) * i.qty, 0);
+      const d = discount > 0 ? unit(discount) : 0;
+      const sh = shipping > 0 ? unit(shipping) : 0;
+      return { subtotal, discount: d, shipping: sh, total: Math.max(0, subtotal - d + sh) };
+    },
+  };
+}
+
+/** Money as the customer chose to see it with the currency switch. */
+export function viewMoney(currency: Currency, fx: Fx | null, rate: number | null, view: Currency): Money {
+  if (currency === "USD") return money("USD", view === "USD" ? null : fx);
+  if (view === "USD" && rate) return dollarsFromPounds(rate);
+  return money("SYP", null);
 }
