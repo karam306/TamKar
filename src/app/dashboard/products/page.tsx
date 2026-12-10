@@ -52,7 +52,7 @@ export default async function ProductsPage({
   ];
 
   return (
-    <div>
+    <div className="pb-24 md:pb-0">
       <PageHeader
         title="المنتجات"
         actions={
@@ -63,8 +63,8 @@ export default async function ProductsPage({
             <Link href="/dashboard/products/import" className="btn btn-outline">
               استيراد وتصدير
             </Link>
-            <Link href="/dashboard/products/new" className="btn">
-              إضافة منتج
+            <Link href="/dashboard/products/new" className="btn hidden md:inline-flex">
+              <span className="text-base leading-none">＋</span> إضافة منتج
             </Link>
           </>
         }
@@ -225,6 +225,14 @@ export default async function ProductsPage({
           />
         </div>
       )}
+      {/* Phones: a large add button that stays on screen while scrolling. */}
+      <Link
+        href="/dashboard/products/new"
+        className="btn fixed bottom-4 left-4 z-30 !rounded-full !px-6 !py-4 !text-base !font-bold shadow-[0_8px_24px_rgba(0,0,0,0.25)] md:hidden"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <span className="text-xl leading-none">＋</span> إضافة منتج
+      </Link>
     </div>
   );
 }

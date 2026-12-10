@@ -49,13 +49,14 @@ export function ProductForm({
 
       <div className="space-y-4">
         <section className="card space-y-3 p-4">
+          {!product && <ImageUploader name="images" initial={[]} upload={uploadImage} max={10} label="الصور" camera />}
           <Field label="العنوان">
             <input name="title" required defaultValue={product?.title} maxLength={200} className="input" placeholder={placeholders.title} />
           </Field>
           <Field label="الوصف">
             <textarea name="description" rows={6} defaultValue={product?.description ?? ""} className="input" placeholder={placeholders.description} />
           </Field>
-          <ImageUploader name="images" initial={product?.images ?? []} upload={uploadImage} max={10} label="الصور" />
+          {product && <ImageUploader name="images" initial={product.images ?? []} upload={uploadImage} max={10} label="الصور" camera />}
           <AiWriter
             getForm={() => formRef.current}
             categories={categories}

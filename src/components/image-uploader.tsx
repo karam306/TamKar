@@ -28,6 +28,7 @@ export function ImageUploader({
   max = 8,
   label = "صور المنتج",
   single,
+  camera,
 }: {
   name: string;
   initial: string[];
@@ -36,11 +37,21 @@ export function ImageUploader({
   label?: string;
   /** Send just one URL instead of a list. */
   single?: boolean;
+  /** On phones, show a button that opens the camera straight away. */
+  camera?: boolean;
 }) {
   const [images, setImages] = useState<string[]>(initial);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const cam = useRef<HTMLInputElement>(null);
+  // Phones and tablets (touch screen): the camera button is shown there only.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+  const showCam = !!camera && touch;
   const [over, setOver] = useState(false);
   const [dragging, setDragging] = useState<number | null>(null);
   const full = images.length + busy >= max;
@@ -77,6 +88,7 @@ export function ImageUploader({
       setBusy((b) => b - 1);
     }
     if (input.current) input.current.value = "";
+    if (cam.current) cam.current.value = "";
   }
 
   const isFileDrag = (e: React.DragEvent) => dragging === null && Array.from(e.dataTransfer.types).includes("Files");
@@ -174,6 +186,16 @@ export function ImageUploader({
             جارٍ الرفع...
           </div>
         ))}
+        {!full && showCam && (
+          <button
+            type="button"
+            onClick={() => cam.current?.click()}
+            className="flex aspect-square flex-col items-center justify-center gap-1 rounded-theme bg-primary px-1 text-center text-white shadow-sm active:scale-95"
+          >
+            <span className="text-2xl">📷</span>
+            <span className="text-xs font-semibold">صوّر الآن</span>
+          </button>
+        )}
         {!full && (
           <button
             type="button"
@@ -181,11 +203,12 @@ export function ImageUploader({
             className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-theme border-2 border-dashed px-1 text-center text-muted hover:border-primary hover:text-primary ${over ? "border-primary text-primary" : "border-black/15"}`}
           >
             <span className="text-2xl">+</span>
-            <span className="text-xs">{over ? "أفلت الصور هنا" : "أضف صورة"}</span>
+            <span className="text-xs">{over ? "أفلت الصور هنا" : showCam ? "من المعرض" : "أضف صورة"}</span>
           </button>
         )}
       </div>
       <input ref={input} type="file" accept="image/*" multiple={max > 1} hidden onChange={(e) => onFiles(e.target.files)} />
+      {showCam && <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFiles(e.target.files)} />}
       {error && <p className="text-red-700">{error}</p>}
     </div>
   );
