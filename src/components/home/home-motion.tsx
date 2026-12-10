@@ -74,7 +74,7 @@ export function StickyCta() {
   return (
     <div className={`kun-sticky ${show ? "is-on" : ""}`} aria-hidden={!show}>
       <div className="text-sm leading-5">
-        <div className="font-semibold">14 يوماً مجاناً</div>
+        <div className="font-semibold">30 يوماً مجاناً</div>
         <div className="text-[var(--mute)]">دون بطاقة ودون عمولة</div>
       </div>
       <Link href="/signup" className="nama-btn !px-5 !py-2.5" tabIndex={show ? 0 : -1}>

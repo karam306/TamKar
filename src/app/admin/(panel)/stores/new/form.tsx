@@ -100,7 +100,7 @@ export function NewMerchantForm({ salesmen = [] }: { salesmen?: { id: string; na
         <section className="card space-y-3 p-4">
           <h2 className="text-sm font-semibold">الاشتراك</h2>
           <select name="plan" value={plan} onChange={(e) => setPlan(e.target.value)} className="input">
-            <option value="trial">تجريبي (14 يوماً)</option>
+            <option value="trial">تجريبي (30 يوماً)</option>
             <option value="basic">أساسي</option>
             <option value="pro">احترافي</option>
           </select>

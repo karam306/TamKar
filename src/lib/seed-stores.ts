@@ -5,6 +5,7 @@ import { saveImageBuffer } from "./media";
 import { createTemplatePages } from "./store-setup";
 import { templateMenus, templatePages } from "./business-templates";
 import { supabaseAdmin } from "./supabase";
+import { TRIAL_DAYS } from "./subscription";
 import type { Product, Section } from "./types";
 
 /**
@@ -147,7 +148,7 @@ async function seedOne(pack: Pack, email: string, password: string, origin: stri
   const { data: u, error: ue } = await db.auth.admin.createUser({ email, password, email_confirm: true });
   if (ue || !u.user) throw new Error(/already|registered|exists/i.test(ue?.message ?? "") ? `يوجد حساب بالبريد الإلكتروني ${email}` : "تعذّر إنشاء الحساب");
 
-  const paidUntil = pack.sub === "trial" ? ymd(new Date(Date.now() + 14 * 86400000)) : pack.sub === "paid" ? ymd(new Date(Date.now() + 90 * 86400000)) : ymd(new Date(Date.now() + 2 * 86400000));
+  const paidUntil = pack.sub === "trial" ? ymd(new Date(Date.now() + TRIAL_DAYS * 86400000)) : pack.sub === "paid" ? ymd(new Date(Date.now() + 90 * 86400000)) : ymd(new Date(Date.now() + 2 * 86400000));
   const { data: store, error: se } = await db
     .from("stores")
     .insert({

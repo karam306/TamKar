@@ -47,7 +47,8 @@ export async function signup(_: SignupState, form: FormData): Promise<SignupStat
   const color = str(form, "color", 7);
   const wantsHelp = form.get("wants_help") === "yes";
   const heardFrom = str(form, "heard_from", 20);
-  const refCode = str(form, "ref", 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  // A salesman's code (from his link) or his name typed at signup, in Arabic or English.
+  const refText = str(form, "ref", 40);
   const invite = str(form, "invite", 40).toLowerCase().replace(/[^a-z0-9-]/g, "");
 
   if (storeName.length < 2) return { error: "أدخل اسم المتجر", field: "store_name" };
@@ -115,12 +116,12 @@ export async function signup(_: SignupState, form: FormData): Promise<SignupStat
     });
     // Separate step so signup still works before update 010 is run.
     let salesmanId: string | null = null;
-    if (refCode) {
-      const { data: m } = await admin.from("salesmen").select("id").eq("code", refCode).eq("active", true).maybeSingle();
-      salesmanId = (m?.id as string | undefined) ?? null;
+    if (refText) {
+      const { data: list } = await admin.from("salesmen").select("id, name, code").eq("active", true);
+      salesmanId = matchSalesman(refText, (list ?? []) as { id: string; name: string; code: string }[]);
     }
-    const label = HEARD_LABELS[heardFrom] ?? (refCode ? "مندوب" : null);
-    const heard = label ? `${label}${refCode && !salesmanId ? `: رمز ${refCode} (غير معروف)` : ""}` : null;
+    const label = HEARD_LABELS[heardFrom] ?? (refText ? "مندوب" : null);
+    const heard = label ? `${label}${refText && !salesmanId ? `: ${refText} (غير معروف)` : ""}` : null;
     if (heard || salesmanId) {
       const { error: srcError } = await admin.from("store_admin").update({ heard_from: heard, salesman_id: salesmanId }).eq("store_id", newStore.id);
       if (srcError) console.error("signup: source not saved (run 010)", srcError.message);
@@ -171,4 +172,25 @@ export async function logout() {
   const db = await supabaseUser();
   await db.auth.signOut();
   redirect("/login");
+}
+
+/** Arabic letters written the same way (أ/إ/آ = ا، ة = ه، ى = ي, no tashkeel), lower case, no spaces. */
+function norm(t: string) {
+  return t
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[^a-z0-9\u0600-\u06FF]/g, "");
+}
+
+/** Finds the salesman by code, full name, or any single word of his name (e.g. "سام" or "Sam"). */
+function matchSalesman(input: string, list: { id: string; name: string; code: string }[]): string | null {
+  const q = norm(input);
+  if (!q) return null;
+  const byCode = list.find((m) => norm(m.code) === q);
+  if (byCode) return byCode.id;
+  const byName = list.filter((m) => norm(m.name) === q || m.name.split(/\s+/).some((w) => norm(w) === q));
+  return byName.length === 1 ? byName[0].id : null;
 }

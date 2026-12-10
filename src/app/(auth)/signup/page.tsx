@@ -305,7 +305,7 @@ export default function SignupPage() {
         {step === "welcome" && (
           <Screen title="أهلاً بك" sub="سنجهّز لك متجراً إلكترونياً في دقيقتين. سنطرح عليك بعض الأسئلة، سؤالاً تلو الآخر.">
             <ul className="space-y-2 text-sm text-muted">
-              <li>✓ تجربة مجانية لمدة 14 يوماً، دون بطاقة</li>
+              <li>✓ تجربة مجانية لمدة 30 يوماً، دون بطاقة</li>
               <li>✓ تصلك الطلبات عبر واتساب</li>
               <li>✓ الدفع عند الاستلام، دون دفع إلكتروني</li>
             </ul>
@@ -546,10 +546,10 @@ export default function SignupPage() {
         )}
 
         {step === "ref_code" && (
-          <Screen title="رمز المندوب" sub="يعطيك المندوب رمزاً قصيراً. إن لم تكن تعرفه، يمكنك التخطي.">
-            <TextInput value={d.ref} onChange={(v) => set({ ref: v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) })} onEnter={() => next()} placeholder="مثلاً: SAMER123" dir="ltr" autoComplete="off" />
+          <Screen title="ما اسم المندوب الذي زارك؟" sub="اكتب اسمه أو رمزه إن كان معك، ليُسجَّل متجرك باسمه. هذه الخطوة اختيارية.">
+            <TextInput value={d.ref} onChange={(v) => set({ ref: v.slice(0, 40) })} onEnter={() => next()} placeholder="مثلاً: سام" autoComplete="off" />
             <Next onClick={() => next()} />
-            <Skip onClick={() => next(step, { ref: "" })} label="لا أعرفه" />
+            <Skip onClick={() => next(step, { ref: "" })} label="لا أعرف اسمه" />
           </Screen>
         )}
 

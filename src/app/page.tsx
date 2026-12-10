@@ -102,7 +102,7 @@ export default function PlatformHome() {
             </p>
             <div id="hero-cta" className="kun-rise flex flex-wrap gap-3" style={{ "--d": ".15s" } as React.CSSProperties}>
               <Link href="/signup" className="nama-btn kun-shine text-lg">
-                ابدأ تجربة مجانية لمدة 14 يوماً
+                ابدأ تجربة مجانية لمدة 30 يوماً
               </Link>
               <a href={helpLink} target={SUPPORT ? "_blank" : undefined} rel="noopener noreferrer" className="nama-btn-ghost text-lg">
                 اطلب تجهيز متجرك
@@ -244,7 +244,7 @@ export default function PlatformHome() {
           <h2 className="nama-display text-3xl sm:text-[2.6rem]">
             <span className="hl hl-apricot">أسعار واضحة، دون عمولة</span>
           </h2>
-          <p className="mt-3 text-lg text-[var(--mute)]">جرّب جميع الميزات لمدة 14 يوماً، ثم اختر الباقة المناسبة.</p>
+          <p className="mt-3 text-lg text-[var(--mute)]">جرّب جميع الميزات لمدة 30 يوماً، ثم اختر الباقة المناسبة.</p>
         </div>
         <div className="grid gap-5 md:grid-cols-2">
           <Plan
@@ -327,7 +327,7 @@ export default function PlatformHome() {
           <p className="mx-auto mb-8 max-w-xl text-lg leading-8 text-[var(--mute)]">كل متجر جميل بدأ بمنتج واحد. أضف منتجك الأول اليوم، وشارك الرابط مع زبائنك.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup" className="nama-btn kun-shine text-lg">
-              ابدأ مجاناً لمدة 14 يوماً
+              ابدأ مجاناً لمدة 30 يوماً
             </Link>
             <a href={helpLink} target={SUPPORT ? "_blank" : undefined} rel="noopener noreferrer" className="nama-btn-ghost text-lg">
               اطلب تجهيز متجرك
@@ -384,7 +384,7 @@ function Plan({ name, price, note, items, featured }: { name: string; price: str
         ))}
       </ul>
       <Link href="/signup" className={featured ? "nama-btn-pist w-full text-center" : "nama-btn w-full text-center"}>
-        جرّب مجاناً لمدة 14 يوماً
+        جرّب مجاناً لمدة 30 يوماً
       </Link>
     </div>
   );

@@ -1,6 +1,6 @@
 /** Days a store stays open after its subscription date passes. */
 export const GRACE_DAYS = 3;
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 30;
 
 export type SubState = "active" | "trial" | "expiring" | "grace" | "expired" | "suspended";
 
